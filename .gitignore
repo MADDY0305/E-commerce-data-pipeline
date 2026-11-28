@@ -1,0 +1,20 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Local databases and editor/OS files
+*.duckdb
+*.duckdb.wal
+.ipynb_checkpoints/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Secrets: never commit these
+.env
+*.pem
+
+# Local data
+data/
