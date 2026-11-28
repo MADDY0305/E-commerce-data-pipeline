@@ -12,15 +12,14 @@ It ingests product data from a paginated REST API and messy operational exports 
 
 ```mermaid
 flowchart LR
-    API["DummyJSON REST API<br/>194 products"] -->|"ingest_products.py<br/>pagination · retries · validation"| JSON["products.json<br/>date-partitioned raw file"]
-    EXP["Store exports<br/>customers · orders · order_items CSV"] --> VOL
-    JSON --> VOL["Unity Catalog Volume<br/>bronze.landing"]
-    VOL --> BRZ["BRONZE<br/>raw Delta tables, all text<br/>+ _ingested_at, _source_file"]
-    BRZ --> SLV["SILVER<br/>deduplicated · typed · standardised<br/>customers via MERGE<br/>quarantine tables"]
-    SLV --> GLD["GOLD<br/>fact_sales + dim_customer SCD2<br/>+ dim_product + dim_date"]
-    GLD --> DQ{"Data quality gate<br/>7 reconciliation checks"}
-    DQ -->|pass| VIEWS["Business views<br/>revenue · products · cities"]
-    JOB(["Databricks Job<br/>daily schedule"]) -.-> BRZ
+    API[DummyJSON REST API] -->|ingest_products.py| VOL[Unity Catalog Volume]
+    CSV[Store exports CSV] --> VOL
+    VOL --> BRZ[BRONZE Delta tables]
+    BRZ --> SLV[SILVER cleaned & quarantined]
+    SLV -->|MERGE| GLD[GOLD Star Schema]
+    GLD --> DQ[Data Quality Gate]
+    DQ -->|pass| VIEWS[Business Views]
+    JOB[Databricks Jobs] -.->|daily schedule| BRZ
 ```
 
 ![Lineage in Unity Catalog](docs/images/lineage.png)
